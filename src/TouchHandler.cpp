@@ -21,8 +21,8 @@
 
 namespace {
 #ifdef USE_FT6236_TOUCH
-  constexpr uint16_t FT_PORTRAIT_WIDTH = 320;
-  constexpr uint16_t FT_PORTRAIT_HEIGHT = 480;
+  constexpr uint16_t FT_PORTRAIT_WIDTH = DISPLAY_HEIGHT;
+  constexpr uint16_t FT_PORTRAIT_HEIGHT = DISPLAY_WIDTH;
 
   void mapFT6236ToLandscape(const TS_Point& rawPoint, uint16_t& x, uint16_t& y) {
     uint16_t portraitX = constrain(map(rawPoint.x, TOUCH_MAX_X, TOUCH_MIN_X, 0, FT_PORTRAIT_WIDTH - 1), 0, FT_PORTRAIT_WIDTH - 1);
@@ -417,21 +417,21 @@ void TouchHandler::update() {
 }
 
 uint16_t TouchHandler::mapTouchX(uint16_t rawX) {
-  // Map raw X coordinate to screen X with 10px margin for case frame (10-470)
-  if (rawX <= calMinX) return 10;
-  if (rawX >= calMaxX) return 470;
+  // Map raw X coordinate to configured screen bounds with margin for case frame.
+  if (rawX <= calMinX) return DISPLAY_TOUCH_MIN_X;
+  if (rawX >= calMaxX) return DISPLAY_TOUCH_MAX_X;
   
-  uint16_t mapped = map(rawX, calMinX, calMaxX, 10, 470);
-  return constrain(mapped, 10, 470);
+  uint16_t mapped = map(rawX, calMinX, calMaxX, DISPLAY_TOUCH_MIN_X, DISPLAY_TOUCH_MAX_X);
+  return constrain(mapped, DISPLAY_TOUCH_MIN_X, DISPLAY_TOUCH_MAX_X);
 }
 
 uint16_t TouchHandler::mapTouchY(uint16_t rawY) {
-  // Map raw Y coordinate to screen Y with 10px margin for case frame (10-310)
-  if (rawY <= calMinY) return 10;
-  if (rawY >= calMaxY) return 310;
+  // Map raw Y coordinate to configured screen bounds with margin for case frame.
+  if (rawY <= calMinY) return DISPLAY_TOUCH_MIN_Y;
+  if (rawY >= calMaxY) return DISPLAY_TOUCH_MAX_Y;
   
-  uint16_t mapped = map(rawY, calMinY, calMaxY, 10, 310);
-  return constrain(mapped, 10, 310);
+  uint16_t mapped = map(rawY, calMinY, calMaxY, DISPLAY_TOUCH_MIN_Y, DISPLAY_TOUCH_MAX_Y);
+  return constrain(mapped, DISPLAY_TOUCH_MIN_Y, DISPLAY_TOUCH_MAX_Y);
 }
 
 void TouchHandler::addTouchArea(uint16_t x, uint16_t y, uint16_t w, uint16_t h, 
@@ -494,8 +494,8 @@ void TouchHandler::calibrate() {
   display.setTextSize(2);
   
   // Top-left calibration point
-  display.drawString("Touch top-left corner", 10, 10);
-  display.fillCircle(30, 30, 5, TFT_RED);
+  display.drawString("Touch top-left corner", DISPLAY_SCALE_X(10), DISPLAY_SCALE_Y(10));
+  display.fillCircle(DISPLAY_SCALE_X(30), DISPLAY_SCALE_Y(30), 5, TFT_RED);
   
 #ifdef USE_FT6236_TOUCH
   // Wait for touch (FT6236)
@@ -511,8 +511,8 @@ void TouchHandler::calibrate() {
   
   // Bottom-right calibration point  
   display.fillScreen(TFT_BLACK);
-  display.drawString("Touch bottom-right corner", 10, 10);
-  display.fillCircle(450, 290, 5, TFT_RED);
+  display.drawString("Touch bottom-right corner", DISPLAY_SCALE_X(10), DISPLAY_SCALE_Y(10));
+  display.fillCircle(DISPLAY_WIDTH - DISPLAY_SCALE_X(30), DISPLAY_HEIGHT - DISPLAY_SCALE_Y(30), 5, TFT_RED);
   
   while (!touchFT->touched()) {
     delay(50);
@@ -536,8 +536,8 @@ void TouchHandler::calibrate() {
   
   // Bottom-right calibration point  
   display.fillScreen(TFT_BLACK);
-  display.drawString("Touch bottom-right corner", 10, 10);
-  display.fillCircle(450, 290, 5, TFT_RED);
+  display.drawString("Touch bottom-right corner", DISPLAY_SCALE_X(10), DISPLAY_SCALE_Y(10));
+  display.fillCircle(DISPLAY_WIDTH - DISPLAY_SCALE_X(30), DISPLAY_HEIGHT - DISPLAY_SCALE_Y(30), 5, TFT_RED);
   
   while (!touch->touched()) {
     delay(50);
@@ -553,7 +553,7 @@ void TouchHandler::calibrate() {
   saveCalibration();
   
   display.fillScreen(TFT_BLACK);
-  display.drawString("Calibration complete!", 10, 150);
+  display.drawString("Calibration complete!", DISPLAY_SCALE_X(10), DISPLAY_CENTER_Y);
   
   Serial.printf("[Touch] Calibration complete: X(%d-%d) Y(%d-%d)\n", 
                 calMinX, calMaxX, calMinY, calMaxY);
@@ -751,15 +751,15 @@ void setupTouchNavigation() {
   touchHandler.clearTouchAreas();
   
   // Add navigation button areas (with 10px margin from frame)
-  touchHandler.addTouchArea(15, 15, 60, 30, "Status", onStatusSectionTouch);
-  touchHandler.addTouchArea(80, 15, 60, 30, "WiFi", onWifiSectionTouch);
-  touchHandler.addTouchArea(150, 15, 60, 30, "Display", onDisplaySectionTouch);
-  touchHandler.addTouchArea(220, 15, 80, 30, "Brightness", onBrightnessSectionTouch);
-  touchHandler.addTouchArea(310, 15, 60, 30, "Debug", onDebugSectionTouch);
-  touchHandler.addTouchArea(375, 15, 50, 30, "Info", onInfoSectionTouch);
+  touchHandler.addTouchArea(DISPLAY_SCALE_X(15), DISPLAY_SCALE_Y(15), DISPLAY_SCALE_X(60), DISPLAY_SCALE_Y(30), "Status", onStatusSectionTouch);
+  touchHandler.addTouchArea(DISPLAY_SCALE_X(80), DISPLAY_SCALE_Y(15), DISPLAY_SCALE_X(60), DISPLAY_SCALE_Y(30), "WiFi", onWifiSectionTouch);
+  touchHandler.addTouchArea(DISPLAY_SCALE_X(150), DISPLAY_SCALE_Y(15), DISPLAY_SCALE_X(60), DISPLAY_SCALE_Y(30), "Display", onDisplaySectionTouch);
+  touchHandler.addTouchArea(DISPLAY_SCALE_X(220), DISPLAY_SCALE_Y(15), DISPLAY_SCALE_X(80), DISPLAY_SCALE_Y(30), "Brightness", onBrightnessSectionTouch);
+  touchHandler.addTouchArea(DISPLAY_SCALE_X(310), DISPLAY_SCALE_Y(15), DISPLAY_SCALE_X(60), DISPLAY_SCALE_Y(30), "Debug", onDebugSectionTouch);
+  touchHandler.addTouchArea(DISPLAY_SCALE_X(375), DISPLAY_SCALE_Y(15), DISPLAY_SCALE_X(50), DISPLAY_SCALE_Y(30), "Info", onInfoSectionTouch);
   
   // Back button (bottom right)
-  touchHandler.addTouchArea(420, 280, 50, 30, "Back", onBackTouch);
+  touchHandler.addTouchArea(DISPLAY_WIDTH - DISPLAY_SCALE_X(60), DISPLAY_HEIGHT - DISPLAY_SCALE_Y(40), DISPLAY_SCALE_X(50), DISPLAY_SCALE_Y(30), "Back", onBackTouch);
   
   Serial.printf("[Touch] Navigation setup complete with %d touch areas\\n", 
                 touchHandler.touchAreaCount);
@@ -913,24 +913,24 @@ void handleTouchNavigation() {
 
 void drawTouchButtons() {
   // Draw visible button outlines for navigation
-  display.drawRect(10, 10, 60, 30, TFT_WHITE);
-  display.drawString("Status", 15, 20);
+  display.drawRect(DISPLAY_SCALE_X(10), DISPLAY_SCALE_Y(10), DISPLAY_SCALE_X(60), DISPLAY_SCALE_Y(30), TFT_WHITE);
+  display.drawString("Status", DISPLAY_SCALE_X(15), DISPLAY_SCALE_Y(20));
   
-  display.drawRect(80, 10, 60, 30, TFT_WHITE);
-  display.drawString("WiFi", 85, 20);
+  display.drawRect(DISPLAY_SCALE_X(80), DISPLAY_SCALE_Y(10), DISPLAY_SCALE_X(60), DISPLAY_SCALE_Y(30), TFT_WHITE);
+  display.drawString("WiFi", DISPLAY_SCALE_X(85), DISPLAY_SCALE_Y(20));
   
-  display.drawRect(150, 10, 60, 30, TFT_WHITE);
-  display.drawString("Display", 155, 20);
+  display.drawRect(DISPLAY_SCALE_X(150), DISPLAY_SCALE_Y(10), DISPLAY_SCALE_X(60), DISPLAY_SCALE_Y(30), TFT_WHITE);
+  display.drawString("Display", DISPLAY_SCALE_X(155), DISPLAY_SCALE_Y(20));
   
-  display.drawRect(220, 10, 80, 30, TFT_WHITE);
-  display.drawString("Brightness", 225, 20);
+  display.drawRect(DISPLAY_SCALE_X(220), DISPLAY_SCALE_Y(10), DISPLAY_SCALE_X(80), DISPLAY_SCALE_Y(30), TFT_WHITE);
+  display.drawString("Brightness", DISPLAY_SCALE_X(225), DISPLAY_SCALE_Y(20));
   
-  display.drawRect(310, 10, 60, 30, TFT_WHITE);
-  display.drawString("Debug", 315, 20);
+  display.drawRect(DISPLAY_SCALE_X(310), DISPLAY_SCALE_Y(10), DISPLAY_SCALE_X(60), DISPLAY_SCALE_Y(30), TFT_WHITE);
+  display.drawString("Debug", DISPLAY_SCALE_X(315), DISPLAY_SCALE_Y(20));
   
-  display.drawRect(380, 10, 50, 30, TFT_WHITE);
-  display.drawString("Info", 385, 20);
+  display.drawRect(DISPLAY_SCALE_X(380), DISPLAY_SCALE_Y(10), DISPLAY_SCALE_X(50), DISPLAY_SCALE_Y(30), TFT_WHITE);
+  display.drawString("Info", DISPLAY_SCALE_X(385), DISPLAY_SCALE_Y(20));
   
-  display.drawRect(420, 280, 50, 30, TFT_WHITE);
-  display.drawString("Back", 425, 290);
+  display.drawRect(DISPLAY_WIDTH - DISPLAY_SCALE_X(60), DISPLAY_HEIGHT - DISPLAY_SCALE_Y(40), DISPLAY_SCALE_X(50), DISPLAY_SCALE_Y(30), TFT_WHITE);
+  display.drawString("Back", DISPLAY_WIDTH - DISPLAY_SCALE_X(55), DISPLAY_HEIGHT - DISPLAY_SCALE_Y(30));
 }

@@ -17,15 +17,14 @@ void MenuScreen::begin(TFT_eSPI* display) {
 
 void MenuScreen::initMenuButtons() {
   // Create 2x2 grid layout 
-  // Screen size: 480x320
   // Button size: 200x110 with margins
   
-  uint16_t btnWidth = 200;
-  uint16_t btnHeight = 110;
-  uint16_t marginX = 20;
-  uint16_t marginY = 15;
-  uint16_t startX = (480 - (2 * btnWidth + marginX)) / 2; // Center horizontally
-  uint16_t startY = (320 - (2 * btnHeight + marginY)) / 2; // Center vertically
+  uint16_t btnWidth = DISPLAY_SCALE_X(200);
+  uint16_t btnHeight = DISPLAY_SCALE_Y(110);
+  uint16_t marginX = DISPLAY_SCALE_X(20);
+  uint16_t marginY = DISPLAY_SCALE_Y(15);
+  uint16_t startX = (DISPLAY_WIDTH - (2 * btnWidth + marginX)) / 2;
+  uint16_t startY = (DISPLAY_HEIGHT - (2 * btnHeight + marginY)) / 2;
   
   // Back button (top-left)
   menuButtons[MENU_BACK].x = startX;

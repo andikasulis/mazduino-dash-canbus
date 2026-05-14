@@ -7,6 +7,13 @@ static uint8_t simulatorMode = SIMULATOR_MODE_OFF;
 static uint32_t lastSimUpdate = 0;
 static uint32_t simulatorStep = 0;
 static bool rpmIncreasing = true;
+static constexpr uint16_t SIM_IDLE_MIN_RPM = 800;
+static constexpr uint16_t SIM_IDLE_MAX_RPM = 900;
+static constexpr uint16_t SIM_DRIVING_MIN_RPM = 1500;
+static constexpr uint16_t SIM_DRIVING_MAX_RPM = 4000;
+static constexpr uint16_t SIM_REDLINE_MIN_RPM = DEFAULT_MAX_RPM - 1000;
+static constexpr uint16_t SIM_REDLINE_MAX_RPM = DEFAULT_MAX_RPM;
+static constexpr uint16_t SIM_SWEEP_STEP_RPM = 50;
 
 void initializeSimulator() {
   simulatorMode = SIMULATOR_MODE_OFF;
@@ -18,10 +25,10 @@ void initializeSimulator() {
   Serial.println("Simulator starts in OFF mode by default");
   Serial.println("Available modes:");
   Serial.println("0 = OFF (use real data)");
-  Serial.println("1 = RPM SWEEP (0-8000 RPM)");
+  Serial.printf("1 = RPM SWEEP (0-%d RPM)\n", DEFAULT_MAX_RPM);
   Serial.println("2 = ENGINE IDLE (800-900 RPM)");
   Serial.println("3 = DRIVING (1500-4000 RPM)");
-  Serial.println("4 = REDLINE (7000-8000 RPM)");
+  Serial.printf("4 = REDLINE (%d-%d RPM)\n", SIM_REDLINE_MIN_RPM, SIM_REDLINE_MAX_RPM);
   Serial.println("Send '1', '2', '3', '4' via Serial to change mode");
   Serial.println("Send '0' to turn off simulator");
   Serial.println("Send 'h' for help");
@@ -43,20 +50,20 @@ void setSimulatorMode(uint8_t mode) {
       rpm = 0; // Reset to 0 when turning off
       break;
     case SIMULATOR_MODE_RPM_SWEEP:
-      Serial.println("[SIM] RPM SWEEP Mode - 0 to 8000 RPM");
+      Serial.printf("[SIM] RPM SWEEP Mode - 0 to %d RPM\n", DEFAULT_MAX_RPM);
       rpm = 0; // Start from 0
       break;
     case SIMULATOR_MODE_ENGINE_IDLE:
-      Serial.println("[SIM] ENGINE IDLE Mode - 800-900 RPM");
-      rpm = 850; // Start at idle
+      Serial.printf("[SIM] ENGINE IDLE Mode - %d-%d RPM\n", SIM_IDLE_MIN_RPM, SIM_IDLE_MAX_RPM);
+      rpm = (SIM_IDLE_MIN_RPM + SIM_IDLE_MAX_RPM) / 2;
       break;
     case SIMULATOR_MODE_DRIVING:
-      Serial.println("[SIM] DRIVING Mode - 1500-4000 RPM");
-      rpm = 2500; // Start at mid-range
+      Serial.printf("[SIM] DRIVING Mode - %d-%d RPM\n", SIM_DRIVING_MIN_RPM, SIM_DRIVING_MAX_RPM);
+      rpm = (SIM_DRIVING_MIN_RPM + SIM_DRIVING_MAX_RPM) / 2;
       break;
     case SIMULATOR_MODE_REDLINE:
-      Serial.println("[SIM] REDLINE Mode - 7000-8000 RPM");
-      rpm = 7500; // Start at redline
+      Serial.printf("[SIM] REDLINE Mode - %d-%d RPM\n", SIM_REDLINE_MIN_RPM, SIM_REDLINE_MAX_RPM);
+      rpm = (SIM_REDLINE_MIN_RPM + SIM_REDLINE_MAX_RPM) / 2;
       break;
     default:
       Serial.println("[SIM] Unknown mode, turning off");
@@ -84,17 +91,17 @@ void updateSimulatorData() {
   // Generate realistic sensor data based on RPM
   switch(simulatorMode) {
     case SIMULATOR_MODE_RPM_SWEEP:
-      // Sweep from 0 to 8000 RPM and back
+      // Sweep from 0 to max RPM and back
       if (rpmIncreasing) {
-        rpm = simulatorStep * 50; // Increase by 50 RPM each step
-        if (rpm >= 8000) {
+        rpm = simulatorStep * SIM_SWEEP_STEP_RPM;
+        if (rpm >= DEFAULT_MAX_RPM) {
           rpmIncreasing = false;
-          simulatorStep = 160; // 8000/50 = 160
+          simulatorStep = DEFAULT_MAX_RPM / SIM_SWEEP_STEP_RPM;
         } else {
           simulatorStep++;
         }
       } else {
-        rpm = simulatorStep * 50; // Decrease by 50 RPM each step
+        rpm = simulatorStep * SIM_SWEEP_STEP_RPM;
         if (rpm <= 0) {
           rpmIncreasing = true;
           simulatorStep = 0;
@@ -106,19 +113,20 @@ void updateSimulatorData() {
       
     case SIMULATOR_MODE_ENGINE_IDLE:
       // Realistic idle with small variations
-      rpm = 850 + (simulatorStep % 10) * 5; // 850-895 RPM
+      rpm = 850 + (simulatorStep % 10) * 5;
       simulatorStep++;
       break;
       
     case SIMULATOR_MODE_DRIVING:
       // Simulate driving RPM patterns
-      rpm = 2500 + sin(simulatorStep * 0.1) * 1000; // 1500-3500 RPM sine wave
+      rpm = ((SIM_DRIVING_MIN_RPM + SIM_DRIVING_MAX_RPM) / 2) +
+            sin(simulatorStep * 0.1) * ((SIM_DRIVING_MAX_RPM - SIM_DRIVING_MIN_RPM) / 2);
       simulatorStep++;
       break;
       
     case SIMULATOR_MODE_REDLINE:
       // High RPM simulation
-      rpm = 7500 + (simulatorStep % 20) * 25; // 7500-7975 RPM
+      rpm = SIM_REDLINE_MIN_RPM + (simulatorStep % 40) * 25;
       simulatorStep++;
       break;
   }
@@ -152,16 +160,16 @@ void updateSimulatorData() {
     dfco = false;
   } else {
     // Engine running - generate realistic values
-    tps = map(rpm, 800, 8000, 5, 85);       // 5-85% TPS
+    tps = map(rpm, SIM_IDLE_MIN_RPM, DEFAULT_MAX_RPM, 5, 85);
     
     // Calculate MAP based on RPM and throttle (simulating turbo)
     // Turbo starts spooling at ~2000 RPM
     if (rpm < 2000) {
       // Naturally aspirated range - vacuum to atmospheric
-      mapData = map(rpm, 800, 2000, 35, 101);  // 35-101 kPa (vacuum to atmospheric)
+      mapData = map(rpm, SIM_IDLE_MIN_RPM, 2000, 35, 101);
     } else {
       // Turbo active - boost builds with RPM and throttle
-      int rawBoost = map(rpm, 2000, 8000, 0, 120);  // 0-120 kPa boost gauge
+      int rawBoost = map(rpm, 2000, DEFAULT_MAX_RPM, 0, 120);
       // Throttle affects boost response
       int boost = (rawBoost * tps) / 100;  // Scale by throttle position
       boost = constrain(boost, 0, 120);  // Max 120 kPa (~17.5 PSI) gauge
@@ -169,7 +177,7 @@ void updateSimulatorData() {
       // MAP is atmospheric (101 kPa) + boost
       mapData = 101 + boost;
     }
-    adv = map(rpm, 800, 8000, 10, 35);      // 10-35° advance
+    adv = map(rpm, SIM_IDLE_MIN_RPM, DEFAULT_MAX_RPM, 10, 35);
     
     // AFR varies with load
     if (rpm < 1000) {
@@ -180,15 +188,15 @@ void updateSimulatorData() {
       afrConv = 14.2; // Slightly lean cruise
     }
     
-    fp = map(rpm, 800, 8000, 250, 350);     // 250-350 kPa fuel pressure
+    fp = map(rpm, SIM_IDLE_MIN_RPM, DEFAULT_MAX_RPM, 250, 350);
     triggerError = 0;                        // No errors in sim
-    vss = map(rpm, 800, 8000, 0, 160);     // 0-160 km/h speed
+    vss = map(rpm, SIM_IDLE_MIN_RPM, DEFAULT_MAX_RPM, 0, 160);
     
     // Temperature sensors (engine running)
-    clt = map(rpm, 800, 8000, 85, 105);     // 85-105°C coolant
-    iat = map(rpm, 800, 8000, 30, 55);     // 30-55°C intake air
-    oilTemp = map(rpm, 800, 8000, 80, 115); // 80-115°C oil temp (normally hotter than coolant)
-    oilPressure = map(rpm, 800, 8000, 150, 450); // 150-450 kPa oil pressure (increases with RPM)
+    clt = map(rpm, SIM_IDLE_MIN_RPM, DEFAULT_MAX_RPM, 85, 105);
+    iat = map(rpm, SIM_IDLE_MIN_RPM, DEFAULT_MAX_RPM, 30, 55);
+    oilTemp = map(rpm, SIM_IDLE_MIN_RPM, DEFAULT_MAX_RPM, 80, 115);
+    oilPressure = map(rpm, SIM_IDLE_MIN_RPM, DEFAULT_MAX_RPM, 150, 450);
     bat = 14.2;                            // Charging voltage
     
     // Engine indicators based on RPM
@@ -216,9 +224,9 @@ void updateSimulatorData() {
     // Ensure values stay within realistic bounds
     // Don't constrain RPM too tightly in sweep mode to allow proper cycling
     if (simulatorMode == SIMULATOR_MODE_RPM_SWEEP) {
-      rpm = constrain(rpm, 0, 6500); // Allow little headroom for sweep
+      rpm = constrain(rpm, 0, DEFAULT_MAX_RPM);
     } else {
-      rpm = constrain(rpm, 0, 7000);
+      rpm = constrain(rpm, 0, DEFAULT_MAX_RPM);
     }
     mapData = constrain(mapData, 20, 250);  // Allow turbo MAP values (20-250 kPa)
     afrConv = constrain(afrConv, 10.0, 18.0);
@@ -239,7 +247,7 @@ void updateSimulatorData() {
     // Extra debug for RPM sweep mode
     if (simulatorMode == SIMULATOR_MODE_RPM_SWEEP) {
       Serial.printf("[SIM] Sweep Debug - Step:%d Direction:%s Target RPM:%d\n", 
-                    simulatorStep, rpmIncreasing ? "UP" : "DOWN", simulatorStep * 50);
+                    simulatorStep, rpmIncreasing ? "UP" : "DOWN", simulatorStep * SIM_SWEEP_STEP_RPM);
     }
     
     lastPrint = currentTime;

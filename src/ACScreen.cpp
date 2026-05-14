@@ -25,28 +25,28 @@ void ACScreen::begin(TFT_eSPI* display) {
 
 void ACScreen::initButtons() {
   // Back button (top-left)
-  buttons[AC_BTN_BACK].x = 20;
-  buttons[AC_BTN_BACK].y = 20;
-  buttons[AC_BTN_BACK].w = 100;
-  buttons[AC_BTN_BACK].h = 50;
+  buttons[AC_BTN_BACK].x = DISPLAY_SCALE_X(20);
+  buttons[AC_BTN_BACK].y = DISPLAY_SCALE_Y(20);
+  buttons[AC_BTN_BACK].w = DISPLAY_SCALE_X(100);
+  buttons[AC_BTN_BACK].h = DISPLAY_SCALE_Y(50);
   buttons[AC_BTN_BACK].label = "Back";
   buttons[AC_BTN_BACK].color = TFT_DARKGREY;
   buttons[AC_BTN_BACK].button = AC_BTN_BACK;
   
   // Temp UP button (center-right)
-  buttons[AC_BTN_TEMP_UP].x = 320;
-  buttons[AC_BTN_TEMP_UP].y = 130;
-  buttons[AC_BTN_TEMP_UP].w = 130;
-  buttons[AC_BTN_TEMP_UP].h = 45;
+  buttons[AC_BTN_TEMP_UP].x = DISPLAY_SCALE_X(320);
+  buttons[AC_BTN_TEMP_UP].y = DISPLAY_SCALE_Y(130);
+  buttons[AC_BTN_TEMP_UP].w = DISPLAY_SCALE_X(130);
+  buttons[AC_BTN_TEMP_UP].h = DISPLAY_SCALE_Y(45);
   buttons[AC_BTN_TEMP_UP].label = "+";
   buttons[AC_BTN_TEMP_UP].color = TFT_RED;
   buttons[AC_BTN_TEMP_UP].button = AC_BTN_TEMP_UP;
   
   // Temp DOWN button (center-right, below UP)
-  buttons[AC_BTN_TEMP_DOWN].x = 320;
-  buttons[AC_BTN_TEMP_DOWN].y = 185;
-  buttons[AC_BTN_TEMP_DOWN].w = 130;
-  buttons[AC_BTN_TEMP_DOWN].h = 45;
+  buttons[AC_BTN_TEMP_DOWN].x = DISPLAY_SCALE_X(320);
+  buttons[AC_BTN_TEMP_DOWN].y = DISPLAY_SCALE_Y(185);
+  buttons[AC_BTN_TEMP_DOWN].w = DISPLAY_SCALE_X(130);
+  buttons[AC_BTN_TEMP_DOWN].h = DISPLAY_SCALE_Y(45);
   buttons[AC_BTN_TEMP_DOWN].label = "-";
   buttons[AC_BTN_TEMP_DOWN].color = TFT_BLUE;
   buttons[AC_BTN_TEMP_DOWN].button = AC_BTN_TEMP_DOWN;
@@ -74,12 +74,12 @@ void ACScreen::draw(bool setup) {
     // Draw title using sprite with proper font
     TFT_eSprite spr(tft);
     spr.loadFont(RobotoBold32);
-    spr.createSprite(200, 50);
+    spr.createSprite(DISPLAY_SCALE_X(200), DISPLAY_SCALE_Y(50));
     spr.fillSprite(TFT_BLACK);
     spr.setTextColor(TFT_WHITE, TFT_BLACK, true);
     spr.setTextDatum(MC_DATUM);
-    spr.drawString("AC CONTROL", 100, 25);
-    spr.pushSprite(140, 15);
+    spr.drawString("AC CONTROL", DISPLAY_SCALE_X(100), DISPLAY_SCALE_Y(25));
+    spr.pushSprite(DISPLAY_SCALE_X(140), DISPLAY_SCALE_Y(15));
     spr.deleteSprite();
     
     // Draw all buttons
@@ -106,26 +106,26 @@ void ACScreen::drawACInfo() {
   // Draw labels only on first setup (static content)
   if (!labelsDrawn) {
     // Clear info area (only label/value region, not buttons on right)
-    tft->fillRect(40, 80, 270, 180, TFT_BLACK);
+    tft->fillRect(DISPLAY_SCALE_X(40), DISPLAY_SCALE_Y(80), DISPLAY_SCALE_X(270), DISPLAY_SCALE_Y(180), TFT_BLACK);
     
     // Draw "Current AC:" label
     spr.loadFont(AA_FONT_SMALL);
-    spr.createSprite(150, 25);
+    spr.createSprite(DISPLAY_SCALE_X(150), DISPLAY_SCALE_Y(25));
     spr.fillSprite(TFT_BLACK);
     spr.setTextColor(TFT_CYAN, TFT_BLACK, true);
     spr.setTextDatum(TL_DATUM);
     spr.drawString("Current AC:", 0, 0);
-    spr.pushSprite(40, 90);
+    spr.pushSprite(DISPLAY_SCALE_X(40), DISPLAY_SCALE_Y(90));
     spr.deleteSprite();
     
     // Draw "Cutoff Temp:" label
     spr.loadFont(AA_FONT_SMALL);
-    spr.createSprite(150, 25);
+    spr.createSprite(DISPLAY_SCALE_X(150), DISPLAY_SCALE_Y(25));
     spr.fillSprite(TFT_BLACK);
     spr.setTextColor(TFT_CYAN, TFT_BLACK, true);
     spr.setTextDatum(TL_DATUM);
     spr.drawString("Cutoff Temp:", 0, 0);
-    spr.pushSprite(40, 150);
+    spr.pushSprite(DISPLAY_SCALE_X(40), DISPLAY_SCALE_Y(150));
     spr.deleteSprite();
     
     labelsDrawn = true;
@@ -150,7 +150,7 @@ void ACScreen::drawACInfo() {
     if (dataChanged) {
       // Use sprite to only update value, not label
       spr.loadFont(AA_FONT_LARGE);
-      spr.createSprite(120, 40);
+      spr.createSprite(DISPLAY_SCALE_X(120), DISPLAY_SCALE_Y(40));
       spr.fillSprite(TFT_BLACK);
       spr.setTextDatum(TL_DATUM);
       
@@ -164,7 +164,7 @@ void ACScreen::drawACInfo() {
         spr.drawString("NO DATA", 0, 0);
       }
       
-      spr.pushSprite(150, 90);
+      spr.pushSprite(DISPLAY_SCALE_X(150), DISPLAY_SCALE_Y(90));
       spr.deleteSprite();
     }
   }
@@ -176,7 +176,7 @@ void ACScreen::drawACInfo() {
       
       // Use sprite to only update value, not label
       spr.loadFont(AA_FONT_LARGE);
-      spr.createSprite(120, 40);
+      spr.createSprite(DISPLAY_SCALE_X(120), DISPLAY_SCALE_Y(40));
       spr.fillSprite(TFT_BLACK);
       spr.setTextDatum(TL_DATUM);
       spr.setTextColor(tempChanged ? TFT_YELLOW : TFT_WHITE, TFT_BLACK, true);
@@ -185,18 +185,18 @@ void ACScreen::drawACInfo() {
       sprintf(cutoffStr, "%.1fC", acCutoffTemp);
       spr.drawString(cutoffStr, 0, 0);
       
-      spr.pushSprite(150, 150);
+      spr.pushSprite(DISPLAY_SCALE_X(150), DISPLAY_SCALE_Y(150));
       spr.deleteSprite();
       
       // Show send status indicator
       if (tempChanged) {
         spr.loadFont(AA_FONT_SMALL);
-        spr.createSprite(80, 20);
+        spr.createSprite(DISPLAY_SCALE_X(80), DISPLAY_SCALE_Y(20));
         spr.fillSprite(TFT_BLACK);
         spr.setTextColor(TFT_YELLOW, TFT_BLACK, true);
         spr.setTextDatum(TL_DATUM);
         spr.drawString("*unsaved", 0, 0);
-        spr.pushSprite(150, 170);
+        spr.pushSprite(DISPLAY_SCALE_X(150), DISPLAY_SCALE_Y(170));
         spr.deleteSprite();
       }
     }

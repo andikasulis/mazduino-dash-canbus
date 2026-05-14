@@ -6,20 +6,36 @@
 
 static constexpr uint8_t MIN_SAFE_BRIGHTNESS = 3; // ~1% of 255
 
+static void initBacklightPwm() {
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 3
+  ledcAttach(BACKLIGHT_PIN, BACKLIGHT_FREQ, BACKLIGHT_RESOLUTION);
+#else
+  ledcSetup(BACKLIGHT_CHANNEL, BACKLIGHT_FREQ, BACKLIGHT_RESOLUTION);
+  ledcAttachPin(BACKLIGHT_PIN, BACKLIGHT_CHANNEL);
+#endif
+}
+
+static void writeBacklightPwm(uint8_t brightness) {
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 3
+  ledcWrite(BACKLIGHT_PIN, brightness);
+#else
+  ledcWrite(BACKLIGHT_CHANNEL, brightness);
+#endif
+}
+
 void setupBacklight(bool isInitialStartup) {
   // Load brightness from EEPROM
   loadBrightnessFromEEPROM();
   
-  // Setup LEDC using modern ESP32 Arduino core API
-  ledcAttach(BACKLIGHT_PIN, BACKLIGHT_FREQ, BACKLIGHT_RESOLUTION);
+  initBacklightPwm();
   
   // If initial startup, set LED to OFF initially
   // so splash screen can fade from completely dark
   if (isInitialStartup) {
-    ledcWrite(BACKLIGHT_PIN, 0); // Start completely off for smooth fade-in
+    writeBacklightPwm(0); // Start completely off for smooth fade-in
     Serial.printf("Backlight initialized OFF for smooth splash fade-in (saved brightness: %d)\n", backlightBrightness);
   } else {
-    ledcWrite(BACKLIGHT_PIN, backlightBrightness);
+    writeBacklightPwm(backlightBrightness);
     Serial.printf("Backlight initialized with brightness: %d\n", backlightBrightness);
   }
 }
@@ -30,7 +46,7 @@ void setBacklightBrightness(uint8_t brightness) {
   }
 
   backlightBrightness = brightness;
-  ledcWrite(BACKLIGHT_PIN, backlightBrightness);
+  writeBacklightPwm(backlightBrightness);
   // Save to EEPROM whenever brightness is changed
   saveBrightnessToEEPROM();
 }
@@ -62,7 +78,7 @@ void loadBrightnessFromEEPROM() {
 
 void enableBacklightAfterSplash() {
   // Turn on backlight with saved brightness after splash screen
-  ledcWrite(BACKLIGHT_PIN, backlightBrightness);
+  writeBacklightPwm(backlightBrightness);
 }
 
 void enableBacklightWithFadeIn() {
@@ -73,12 +89,12 @@ void enableBacklightWithFadeIn() {
   for (uint8_t step = 0; step <= FADE_STEPS; step++) {
     // Calculate brightness for current step
     uint8_t currentBrightness = (backlightBrightness * step) / FADE_STEPS;
-    ledcWrite(BACKLIGHT_PIN, currentBrightness);
+    writeBacklightPwm(currentBrightness);
     delay(FADE_DELAY);
   }
   
   // Ensure we reach the exact target brightness
-  ledcWrite(BACKLIGHT_PIN, backlightBrightness);
+  writeBacklightPwm(backlightBrightness);
 }
 
 void increaseBrightness(uint8_t amount) {

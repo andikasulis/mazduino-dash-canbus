@@ -105,9 +105,9 @@ bool BenchScreen::handleTouch(uint16_t x, uint16_t y) {
     
     // Check IGN buttons (IGN1-IGN8) - Row 1 (adjusted for 10px margin)
     for (int i = 1; i <= 8; i++) {
-        int btnX = 15 + (i-1) * 55;  // Start at 15px with smaller spacing to fit in margin
-        int btnY = 85;  // Moved down from 80
-        if (x >= btnX && x <= (btnX + 50) && y >= btnY && y <= (btnY + 45)) {
+            int btnX = DISPLAY_SCALE_X(15) + (i-1) * DISPLAY_SCALE_X(55);
+            int btnY = DISPLAY_SCALE_Y(85);
+        if (x >= btnX && x <= (btnX + DISPLAY_SCALE_X(50)) && y >= btnY && y <= (btnY + DISPLAY_SCALE_Y(45))) {
             selectedButton = i; // IGN button ID (1-8)
             testStartTime = millis();
             
@@ -134,9 +134,9 @@ bool BenchScreen::handleTouch(uint16_t x, uint16_t y) {
     
     // Check INJ buttons (INJ1-INJ8) - Row 2 (adjusted for 10px margin)
     for (int i = 1; i <= 8; i++) {
-        int btnX = 15 + (i-1) * 55;  // Start at 15px with smaller spacing to fit in margin
-        int btnY = 155; // Moved down from 150
-        if (x >= btnX && x <= (btnX + 50) && y >= btnY && y <= (btnY + 45)) {
+        int btnX = DISPLAY_SCALE_X(15) + (i-1) * DISPLAY_SCALE_X(55);
+        int btnY = DISPLAY_SCALE_Y(155);
+        if (x >= btnX && x <= (btnX + DISPLAY_SCALE_X(50)) && y >= btnY && y <= (btnY + DISPLAY_SCALE_Y(45))) {
             selectedButton = i + 10; // INJ button ID (11-18)
             testStartTime = millis();
             
@@ -169,9 +169,9 @@ bool BenchScreen::handleTouch(uint16_t x, uint16_t y) {
     };
     
     AuxButton auxBtns[] = {
-        {20, 225, 120, 50, 200, "FAN 1"},
-        {170, 225, 120, 50, 201, "FAN 2"},
-        {320, 225, 120, 50, 202, "FUELPUMP"}
+        {(uint16_t)DISPLAY_SCALE_X(20), (uint16_t)DISPLAY_SCALE_Y(225), (uint16_t)DISPLAY_SCALE_X(120), (uint16_t)DISPLAY_SCALE_Y(50), 200, "FAN 1"},
+        {(uint16_t)DISPLAY_SCALE_X(170), (uint16_t)DISPLAY_SCALE_Y(225), (uint16_t)DISPLAY_SCALE_X(120), (uint16_t)DISPLAY_SCALE_Y(50), 201, "FAN 2"},
+        {(uint16_t)DISPLAY_SCALE_X(320), (uint16_t)DISPLAY_SCALE_Y(225), (uint16_t)DISPLAY_SCALE_X(120), (uint16_t)DISPLAY_SCALE_Y(50), 202, "FUELPUMP"}
     };
     
     for (int i = 0; i < 3; i++) {
@@ -225,18 +225,18 @@ bool BenchScreen::handleTouch(uint16_t x, uint16_t y) {
 void BenchScreen::drawIgnitionButtons(bool forceRedraw) {
     if (forceRedraw) {
         // Clear IGN section area
-        display.fillRect(0, 60, display.width(), 70, TFT_BLACK);
+        display.fillRect(0, DISPLAY_SCALE_Y(60), display.width(), DISPLAY_SCALE_Y(70), TFT_BLACK);
         
         // Draw IGN section header
         display.loadFont(AA_FONT_SMALL);
         display.setTextColor(TFT_ORANGE, TFT_BLACK);
         display.setTextDatum(TL_DATUM);
-        display.drawString("IGNITION TEST:", 15, 70);  // Moved right and down for margin
+        display.drawString("IGNITION TEST:", DISPLAY_SCALE_X(15), DISPLAY_SCALE_Y(70));
         
         // Draw IGN1-IGN8 buttons (adjusted for 10px margin)
         for (int i = 1; i <= 8; i++) {
-            int x = 15 + (i-1) * 55;  // Start at 15px with smaller spacing to fit in margin
-            int y = 85;  // Moved down from 80
+            int x = DISPLAY_SCALE_X(15) + (i-1) * DISPLAY_SCALE_X(55);
+            int y = DISPLAY_SCALE_Y(85);
             bool isPressed = (selectedButton == i);
             uint16_t bgColor = isPressed ? TFT_WHITE : TFT_ORANGE;
             uint16_t textColor = isPressed ? TFT_BLACK : TFT_WHITE;
@@ -244,16 +244,16 @@ void BenchScreen::drawIgnitionButtons(bool forceRedraw) {
             
             // Add shadow effect for pressed state
             if (isPressed) {
-                display.fillRect(x+2, y+2, 50, 45, TFT_DARKGREY);
+                display.fillRect(x + DISPLAY_SCALE_X(2), y + DISPLAY_SCALE_Y(2), DISPLAY_SCALE_X(50), DISPLAY_SCALE_Y(45), TFT_DARKGREY);
             }
             
-            display.fillRect(x, y, 50, 45, bgColor);
-            display.drawRect(x, y, 50, 45, borderColor);
+            display.fillRect(x, y, DISPLAY_SCALE_X(50), DISPLAY_SCALE_Y(45), bgColor);
+            display.drawRect(x, y, DISPLAY_SCALE_X(50), DISPLAY_SCALE_Y(45), borderColor);
             
             display.loadFont(AA_FONT_SMALL);
             display.setTextColor(textColor, bgColor);
             display.setTextDatum(MC_DATUM);
-            display.drawString("IGN" + String(i), x + 25, y + 22);
+            display.drawString("IGN" + String(i), x + DISPLAY_SCALE_X(25), y + DISPLAY_SCALE_Y(22));
         }
     }
 }
@@ -261,18 +261,18 @@ void BenchScreen::drawIgnitionButtons(bool forceRedraw) {
 void BenchScreen::drawInjectorButtons(bool forceRedraw) {
     if (forceRedraw) {
         // Clear INJ section area
-        display.fillRect(0, 130, display.width(), 70, TFT_BLACK);
+        display.fillRect(0, DISPLAY_SCALE_Y(130), display.width(), DISPLAY_SCALE_Y(70), TFT_BLACK);
         
         // Draw INJ section header
         display.loadFont(AA_FONT_SMALL);
         display.setTextColor(TFT_ORANGE, TFT_BLACK);
         display.setTextDatum(TL_DATUM);
-        display.drawString("INJECTOR TEST:", 15, 140);  // Moved right for margin
+        display.drawString("INJECTOR TEST:", DISPLAY_SCALE_X(15), DISPLAY_SCALE_Y(140));
         
         // Draw INJ1-INJ8 buttons (adjusted for 10px margin)
         for (int i = 1; i <= 8; i++) {
-            int x = 15 + (i-1) * 55;  // Start at 15px with smaller spacing to fit in margin
-            int y = 155; // Moved down from 150
+            int x = DISPLAY_SCALE_X(15) + (i-1) * DISPLAY_SCALE_X(55);
+            int y = DISPLAY_SCALE_Y(155);
             bool isPressed = (selectedButton == (i + 10));
             uint16_t bgColor = isPressed ? TFT_WHITE : TFT_ORANGE;
             uint16_t textColorFinal = isPressed ? TFT_BLACK : TFT_WHITE;
@@ -280,16 +280,16 @@ void BenchScreen::drawInjectorButtons(bool forceRedraw) {
             
             // Add shadow effect for pressed state
             if (isPressed) {
-                display.fillRect(x+2, y+2, 50, 45, TFT_DARKGREY);
+                display.fillRect(x + DISPLAY_SCALE_X(2), y + DISPLAY_SCALE_Y(2), DISPLAY_SCALE_X(50), DISPLAY_SCALE_Y(45), TFT_DARKGREY);
             }
             
-            display.fillRect(x, y, 50, 45, bgColor);
-            display.drawRect(x, y, 50, 45, borderColor);
+            display.fillRect(x, y, DISPLAY_SCALE_X(50), DISPLAY_SCALE_Y(45), bgColor);
+            display.drawRect(x, y, DISPLAY_SCALE_X(50), DISPLAY_SCALE_Y(45), borderColor);
             
             display.loadFont(AA_FONT_SMALL);
             display.setTextColor(textColorFinal, bgColor);
             display.setTextDatum(MC_DATUM);
-            display.drawString("INJ" + String(i), x + 25, y + 22);
+            display.drawString("INJ" + String(i), x + DISPLAY_SCALE_X(25), y + DISPLAY_SCALE_Y(22));
         }
     }
 }
@@ -297,13 +297,13 @@ void BenchScreen::drawInjectorButtons(bool forceRedraw) {
 void BenchScreen::drawFanAndFuelPumpButtons(bool forceRedraw) {
     if (forceRedraw) {
         // Clear section area
-        display.fillRect(0, 200, display.width(), 100, TFT_BLACK);
+        display.fillRect(0, DISPLAY_SCALE_Y(200), display.width(), DISPLAY_SCALE_Y(100), TFT_BLACK);
         
         // Draw section header
         display.loadFont(AA_FONT_SMALL);
         display.setTextColor(TFT_ORANGE, TFT_BLACK);
         display.setTextDatum(TL_DATUM);
-        display.drawString("AUXILIARY CONTROL:", 10, 205);
+        display.drawString("AUXILIARY CONTROL:", DISPLAY_SCALE_X(10), DISPLAY_SCALE_Y(205));
         
         // Define three buttons with proper spacing
         struct AuxButton {
@@ -314,9 +314,9 @@ void BenchScreen::drawFanAndFuelPumpButtons(bool forceRedraw) {
         };
         
         AuxButton buttons[] = {
-            {20, 225, 120, 50, 200, "FAN 1", TFT_ORANGE},
-            {170, 225, 120, 50, 201, "FAN 2", TFT_ORANGE},
-            {320, 225, 120, 50, 202, "FUELPUMP", TFT_ORANGE}
+            {(uint16_t)DISPLAY_SCALE_X(20), (uint16_t)DISPLAY_SCALE_Y(225), (uint16_t)DISPLAY_SCALE_X(120), (uint16_t)DISPLAY_SCALE_Y(50), 200, "FAN 1", TFT_ORANGE},
+            {(uint16_t)DISPLAY_SCALE_X(170), (uint16_t)DISPLAY_SCALE_Y(225), (uint16_t)DISPLAY_SCALE_X(120), (uint16_t)DISPLAY_SCALE_Y(50), 201, "FAN 2", TFT_ORANGE},
+            {(uint16_t)DISPLAY_SCALE_X(320), (uint16_t)DISPLAY_SCALE_Y(225), (uint16_t)DISPLAY_SCALE_X(120), (uint16_t)DISPLAY_SCALE_Y(50), 202, "FUELPUMP", TFT_ORANGE}
         };
         
         for (int i = 0; i < 3; i++) {
@@ -326,7 +326,7 @@ void BenchScreen::drawFanAndFuelPumpButtons(bool forceRedraw) {
             uint16_t borderColor = TFT_WHITE;
             
             // Draw button background
-            if (isPressed) display.fillRect(buttons[i].x + 2, buttons[i].y + 2, buttons[i].w, buttons[i].h, TFT_DARKGREY);
+            if (isPressed) display.fillRect(buttons[i].x + DISPLAY_SCALE_X(2), buttons[i].y + DISPLAY_SCALE_Y(2), buttons[i].w, buttons[i].h, TFT_DARKGREY);
             display.fillRect(buttons[i].x, buttons[i].y, buttons[i].w, buttons[i].h, bgColor);
             display.drawRect(buttons[i].x, buttons[i].y, buttons[i].w, buttons[i].h, borderColor);
             
@@ -342,7 +342,7 @@ void BenchScreen::drawFanAndFuelPumpButtons(bool forceRedraw) {
         uint16_t statusColor = testResult ? TFT_GREEN : TFT_RED;
         display.setTextColor(statusColor, TFT_BLACK);
         display.setTextDatum(TC_DATUM);
-        display.drawString(status, display.width() / 2, 290);
+        display.drawString(status, display.width() / 2, DISPLAY_SCALE_Y(290));
     }
 }
 

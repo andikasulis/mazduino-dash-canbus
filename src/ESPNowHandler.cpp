@@ -28,6 +28,19 @@ bool ensureBroadcastPeerRegistered() {
 
   return true;
 }
+
+void registerESPNowReceiveCallback() {
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 3
+  esp_now_register_recv_cb([](const esp_now_recv_info_t *recv_info, const uint8_t *data, int len) {
+    const uint8_t *mac_addr = recv_info->src_addr;
+    onESPNowDataReceived(mac_addr, data, len);
+  });
+#else
+  esp_now_register_recv_cb([](const uint8_t *mac_addr, const uint8_t *data, int len) {
+    onESPNowDataReceived(mac_addr, data, len);
+  });
+#endif
+}
 }
 
 void initESPNow() {
@@ -54,10 +67,7 @@ void initESPNow() {
   }
   
   // Register callback function for receiving data
-  esp_now_register_recv_cb([](const esp_now_recv_info_t *recv_info, const uint8_t *data, int len) {
-    const uint8_t *mac_addr = recv_info->src_addr;
-    onESPNowDataReceived(mac_addr, data, len);
-  });
+  registerESPNowReceiveCallback();
   
   // Initialize AC data with default values
   receivedACData.temperature = 0.0;
@@ -87,10 +97,7 @@ void reinitESPNowAfterWiFi() {
   }
   
   // Re-register callback
-  esp_now_register_recv_cb([](const esp_now_recv_info_t *recv_info, const uint8_t *data, int len) {
-    const uint8_t *mac_addr = recv_info->src_addr;
-    onESPNowDataReceived(mac_addr, data, len);
-  });
+  registerESPNowReceiveCallback();
   
   Serial.println("ESP-NOW re-initialized successfully");
   Serial.printf("Ready to receive on MAC: %s\n", WiFi.macAddress().c_str());

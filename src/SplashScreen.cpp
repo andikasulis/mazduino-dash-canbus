@@ -47,47 +47,47 @@ void showAnimatedSplashScreen() {
   // Conditional rendering based on build-time selection to save flash memory
 #if BUILD_DEFAULT_SPLASH == 0  // SPLASH_MAZDUINO
   // Mazduino uses monochrome bitmap format, use drawBitmap with white color
-  display.drawBitmap(0, 0, epd_bitmap_mazduino_invert, 480, 320, TFT_WHITE, TFT_BLACK);
+  display.drawBitmap(0, 0, epd_bitmap_mazduino_invert, SPLASH_IMAGE_WIDTH, SPLASH_IMAGE_HEIGHT, TFT_WHITE, TFT_BLACK);
   Serial.println("[Splash] Displaying Mazduino splash");
 #elif BUILD_DEFAULT_SPLASH == 6  // SPLASH_JW
   // JW uses RGB565 color format, display full color image (480x320)
-  display.pushImage(0, 0, 480, 320, epd_bitmap_jw);
+  display.pushImage(0, 0, SPLASH_IMAGE_WIDTH, SPLASH_IMAGE_HEIGHT, epd_bitmap_jw);
   Serial.println("[Splash] Displaying JW splash");
 #elif BUILD_DEFAULT_SPLASH == 7  // SPLASH_BMW
   // BMW uses RGB565 color format, display full color image (480x320)
-  display.pushImage(0, 0, 480, 320, epd_bitmap_bmw);
+  display.pushImage(0, 0, SPLASH_IMAGE_WIDTH, SPLASH_IMAGE_HEIGHT, epd_bitmap_bmw);
   Serial.println("[Splash] Displaying BMW splash");
 #elif BUILD_DEFAULT_SPLASH == 1  // SPLASH_MERCY
-  display.pushImage(0, 0, 480, 320, epd_bitmap_mercy);
+  display.pushImage(0, 0, SPLASH_IMAGE_WIDTH, SPLASH_IMAGE_HEIGHT, epd_bitmap_mercy);
   Serial.println("[Splash] Displaying Mercy splash");
 #elif BUILD_DEFAULT_SPLASH == 2  // SPLASH_HEDON
-  display.pushImage(0, 0, 480, 320, epd_bitmap_hedon);
+  display.pushImage(0, 0, SPLASH_IMAGE_WIDTH, SPLASH_IMAGE_HEIGHT, epd_bitmap_hedon);
   Serial.println("[Splash] Displaying Hedon splash");
 #elif BUILD_DEFAULT_SPLASH == 3  // SPLASH_BIIES
-  display.pushImage(0, 0, 480, 320, epd_bitmap_biies);
+  display.pushImage(0, 0, SPLASH_IMAGE_WIDTH, SPLASH_IMAGE_HEIGHT, epd_bitmap_biies);
   Serial.println("[Splash] Displaying Biies splash");
 #elif BUILD_DEFAULT_SPLASH == 4  // SPLASH_ZYCAS
-  display.pushImage(0, 0, 480, 320, epd_bitmap_zycas);
+  display.pushImage(0, 0, SPLASH_IMAGE_WIDTH, SPLASH_IMAGE_HEIGHT, epd_bitmap_zycas);
   Serial.println("[Splash] Displaying Zycas splash");
 #elif BUILD_DEFAULT_SPLASH == 5  // SPLASH_SPINE
-  display.pushImage(0, 0, 480, 320, epd_bitmap_spine);
+  display.pushImage(0, 0, SPLASH_IMAGE_WIDTH, SPLASH_IMAGE_HEIGHT, epd_bitmap_spine);
   Serial.println("[Splash] Displaying Spine splash");
 #elif BUILD_DEFAULT_SPLASH == 8  // SPLASH_TJM
-  display.pushImage(0, 0, 480, 320, epd_bitmap_tjm);
+  display.pushImage(0, 0, SPLASH_IMAGE_WIDTH, SPLASH_IMAGE_HEIGHT, epd_bitmap_tjm);
   Serial.println("[Splash] Displaying TJM splash");
 #elif BUILD_DEFAULT_SPLASH == 9  // SPLASH_GT_PERFORMANCE
-  display.pushImage(0, 0, 480, 320, epd_bitmap_gt_performance);
+  display.pushImage(0, 0, SPLASH_IMAGE_WIDTH, SPLASH_IMAGE_HEIGHT, epd_bitmap_gt_performance);
   Serial.println("[Splash] Displaying GT Performance splash");
 #else
   // Default fallback to Mazduino (monochrome)
-  display.drawBitmap(0, 0, epd_bitmap_mazduino_invert, 480, 320, TFT_WHITE, TFT_BLACK);
+  display.drawBitmap(0, 0, epd_bitmap_mazduino_invert, SPLASH_IMAGE_WIDTH, SPLASH_IMAGE_HEIGHT, TFT_WHITE, TFT_BLACK);
   Serial.println("[Splash] Displaying Mazduino splash (fallback)");
 #endif
   
   display.setSwapBytes(false); // Disable byte swapping after image display
   
   // Display version information overlay
-  drawVersionInfo(240, 300);
+  drawVersionInfo(DISPLAY_CENTER_X, DISPLAY_HEIGHT - DISPLAY_SCALE_Y(20));
   
   // Get target brightness, cap at 200 for smooth fade
   int targetBrightness = (backlightBrightness > 200) ? 200 : (int)backlightBrightness;
@@ -167,8 +167,10 @@ void drawVersionInfo(int centerX, int centerY) {
   int yPos = centerY;
   
   // Draw background rectangle for better readability
-  display.fillRoundRect(centerX - 120, yPos - 30, 240, 50, 8, TFT_BLACK);
-  display.drawRoundRect(centerX - 120, yPos - 30, 240, 50, 8, TFT_DARKGREY);
+  int boxW = DISPLAY_SCALE_X(240);
+  int boxH = DISPLAY_SCALE_Y(50);
+  display.fillRoundRect(centerX - boxW / 2, yPos - boxH + DISPLAY_SCALE_Y(20), boxW, boxH, 8, TFT_BLACK);
+  display.drawRoundRect(centerX - boxW / 2, yPos - boxH + DISPLAY_SCALE_Y(20), boxW, boxH, 8, TFT_DARKGREY);
   
   // Draw version text
   display.setTextSize(2);

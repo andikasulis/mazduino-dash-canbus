@@ -46,9 +46,9 @@ void ConfigScreen::draw(bool forceRedraw) {
         display.fillScreen(TFT_BLACK);
 
         drawHeader(true);
-        drawCommModeSection(60);
-        drawWiFiControlSection(130);
-        drawBrightnessSection(200);
+        drawCommModeSection(DISPLAY_SCALE_Y(60));
+        drawWiFiControlSection(DISPLAY_SCALE_Y(130));
+        drawBrightnessSection(DISPLAY_SCALE_Y(200));
         drawWiFiInfo(true);
         drawScreenIndicator(true);
 
@@ -65,20 +65,20 @@ void ConfigScreen::draw(bool forceRedraw) {
     if ((int)commMode != cachedCommMode ||
         (int)canProtocol != cachedCanProtocol ||
         (int)speeduinoDataMode != cachedSpeeduinoMode) {
-        drawCommModeSection(60);
+        drawCommModeSection(DISPLAY_SCALE_Y(60));
         cachedCommMode = (int)commMode;
         cachedCanProtocol = (int)canProtocol;
         cachedSpeeduinoMode = (int)speeduinoDataMode;
     }
 
     if ((wifiActive ? 1 : 0) != cachedWiFiActive) {
-        drawWiFiControlSection(130);
+        drawWiFiControlSection(DISPLAY_SCALE_Y(130));
         drawWiFiInfo(true);
         cachedWiFiActive = wifiActive ? 1 : 0;
     }
 
     if ((int)backlightBrightness != cachedBrightness) {
-        drawBrightnessValueAndSlider(200);
+        drawBrightnessValueAndSlider(DISPLAY_SCALE_Y(200));
         cachedBrightness = (int)backlightBrightness;
     }
 
@@ -103,9 +103,9 @@ bool ConfigScreen::handleTouch(uint16_t x, uint16_t y) {
     };
     
     TouchArea areas[] = {
-        {0, 50, 480, 60, 0, "CommMode"},          // Communication Mode
-        {0, 120, 480, 70, 1, "WiFiControl"},      // WiFi Control section
-        {0, 190, 480, 60, 2, "Brightness"}        // Brightness slider
+        {0, (uint16_t)DISPLAY_SCALE_Y(50), DISPLAY_WIDTH, (uint16_t)DISPLAY_SCALE_Y(60), 0, "CommMode"},
+        {0, (uint16_t)DISPLAY_SCALE_Y(120), DISPLAY_WIDTH, (uint16_t)DISPLAY_SCALE_Y(70), 1, "WiFiControl"},
+        {0, (uint16_t)DISPLAY_SCALE_Y(190), DISPLAY_WIDTH, (uint16_t)DISPLAY_SCALE_Y(60), 2, "Brightness"}
     };
     
     // Check if touch is in any valid area
@@ -203,20 +203,20 @@ bool ConfigScreen::handleCommModeChange() {
 
 bool ConfigScreen::handleWiFiControlTouch(uint16_t x, uint16_t y) {
     (void)y;
-    // Three button zones: ON (90-170), OFF (170-250), AUTO (250-330)
+    // Three button zones scaled from the original 480x320 layout.
     static uint32_t lastToggle = 0;
     if (millis() - lastToggle < 500) return false;
     lastToggle = millis();
     bool changed = false;
     
-    if (x >= 90 && x < 170) {
+    if (x >= DISPLAY_SCALE_X(90) && x < DISPLAY_SCALE_X(170)) {
         // WiFi ON button
         if (!wifiActive) {
             wifiActive = true;
             changed = true;
             Serial.println("[Config] WiFi ON");
         }
-    } else if (x >= 170 && x < 250) {
+    } else if (x >= DISPLAY_SCALE_X(170) && x < DISPLAY_SCALE_X(250)) {
         // WiFi OFF button
         if (wifiActive) {
             wifiActive = false;
@@ -224,7 +224,7 @@ bool ConfigScreen::handleWiFiControlTouch(uint16_t x, uint16_t y) {
             changed = true;
             Serial.println("[Config] WiFi OFF");
         }
-    } else if (x >= 250 && x < 330) {
+    } else if (x >= DISPLAY_SCALE_X(250) && x < DISPLAY_SCALE_X(330)) {
         // WiFi AUTO button  
         wifiActive = true;
         WiFi.mode(WIFI_AP_STA);
@@ -236,14 +236,14 @@ bool ConfigScreen::handleWiFiControlTouch(uint16_t x, uint16_t y) {
 }
 
 bool ConfigScreen::handleBrightnessSliderTouch(uint16_t x) {
-    // Slider area: x from 60 to 420 (360px wide)
+    // Slider area scaled from x=60 to x=420 on the original 480px layout.
     // Map to brightness 1%-100% (3-255)
     static uint32_t lastAdjust = 0;
     if (millis() - lastAdjust < 30) return false;
     lastAdjust = millis();
     
-    uint16_t sliderStart = 60;
-    uint16_t sliderEnd = 420;
+    uint16_t sliderStart = DISPLAY_SCALE_X(60);
+    uint16_t sliderEnd = DISPLAY_SCALE_X(420);
     
     if (x < sliderStart) x = sliderStart;
     if (x > sliderEnd) x = sliderEnd;
@@ -263,25 +263,25 @@ bool ConfigScreen::handleBrightnessSliderTouch(uint16_t x) {
 
 void ConfigScreen::drawHeader(bool forceRedraw) {
     if (forceRedraw) {
-        display.fillRect(0, 0, 480, 40, TFT_BLACK);
+        display.fillRect(0, 0, DISPLAY_WIDTH, DISPLAY_SCALE_Y(40), TFT_BLACK);
         display.loadFont(AA_FONT_LARGE);
         display.setTextColor(TFT_ORANGE, TFT_BLACK);
         display.setTextDatum(TC_DATUM);
-        display.drawString("CONFIGURATION", 240, 10);
+        display.drawString("CONFIGURATION", DISPLAY_CENTER_X, DISPLAY_SCALE_Y(10));
     }
 }
 
 void ConfigScreen::drawCommModeSection(int y) {
     // Draw section background
     uint16_t bgColor = TFT_ORANGE;
-    display.fillRect(10, y, 460, 50, bgColor);
-    display.drawRect(10, y, 460, 50, TFT_WHITE);
+    display.fillRect(DISPLAY_SCALE_X(10), y, DISPLAY_WIDTH - DISPLAY_SCALE_X(20), DISPLAY_SCALE_Y(50), bgColor);
+    display.drawRect(DISPLAY_SCALE_X(10), y, DISPLAY_WIDTH - DISPLAY_SCALE_X(20), DISPLAY_SCALE_Y(50), TFT_WHITE);
     
     // Draw label
     display.loadFont(AA_FONT_SMALL);
     display.setTextColor(TFT_WHITE, bgColor);
     display.setTextDatum(TL_DATUM);
-    display.drawString("Communication", 20, y + 8);
+    display.drawString("Communication", DISPLAY_SCALE_X(20), y + DISPLAY_SCALE_Y(8));
     
     // Draw current mode
     String commInfo;
@@ -297,89 +297,91 @@ void ConfigScreen::drawCommModeSection(int y) {
     }
     
     display.setTextDatum(TL_DATUM);
-    display.drawString(commInfo, 20, y + 28);
+    display.drawString(commInfo, DISPLAY_SCALE_X(20), y + DISPLAY_SCALE_Y(28));
     
     // Draw "Tap to change" hint
     display.setTextDatum(BR_DATUM);
-    display.drawString("Tap to change", 450, y + 40);
+    display.drawString("Tap to change", DISPLAY_WIDTH - DISPLAY_SCALE_X(30), y + DISPLAY_SCALE_Y(40));
 }
 
 void ConfigScreen::drawWiFiControlSection(int y) {
     // Draw section background
     uint16_t bgColor = TFT_ORANGE;
-    display.fillRect(10, y, 460, 60, bgColor);
-    display.drawRect(10, y, 460, 60, TFT_WHITE);
+    display.fillRect(DISPLAY_SCALE_X(10), y, DISPLAY_WIDTH - DISPLAY_SCALE_X(20), DISPLAY_SCALE_Y(60), bgColor);
+    display.drawRect(DISPLAY_SCALE_X(10), y, DISPLAY_WIDTH - DISPLAY_SCALE_X(20), DISPLAY_SCALE_Y(60), TFT_WHITE);
     
     // Draw label
     display.loadFont(AA_FONT_SMALL);
     display.setTextColor(TFT_WHITE, bgColor);
     display.setTextDatum(TL_DATUM);
-    display.drawString("WiFi Control", 20, y + 8);
+    display.drawString("WiFi Control", DISPLAY_SCALE_X(20), y + DISPLAY_SCALE_Y(8));
     
     // Draw three buttons: ON, OFF, AUTO
-    uint16_t btnY = y + 28;
-    uint16_t btnH = 22;
+    uint16_t btnY = y + DISPLAY_SCALE_Y(28);
+    uint16_t btnH = DISPLAY_SCALE_Y(22);
     
     // Button 1: ON (X: 90-170)
     uint16_t onBg = (wifiActive) ? TFT_WHITE : TFT_ORANGE;
-    display.fillRect(90, btnY, 80, btnH, onBg);
-    display.drawRect(90, btnY, 80, btnH, TFT_WHITE);
+    display.fillRect(DISPLAY_SCALE_X(90), btnY, DISPLAY_SCALE_X(80), btnH, onBg);
+    display.drawRect(DISPLAY_SCALE_X(90), btnY, DISPLAY_SCALE_X(80), btnH, TFT_WHITE);
     display.setTextColor(wifiActive ? TFT_BLACK : TFT_WHITE, onBg);
     display.setTextDatum(MC_DATUM);
-    display.drawString("ON", 130, btnY + 11);
+    display.drawString("ON", DISPLAY_SCALE_X(130), btnY + btnH / 2);
     
     // Button 2: OFF (X: 170-250)
     uint16_t offBg = (!wifiActive) ? TFT_WHITE : TFT_ORANGE;
-    display.fillRect(170, btnY, 80, btnH, offBg);
-    display.drawRect(170, btnY, 80, btnH, TFT_WHITE);
+    display.fillRect(DISPLAY_SCALE_X(170), btnY, DISPLAY_SCALE_X(80), btnH, offBg);
+    display.drawRect(DISPLAY_SCALE_X(170), btnY, DISPLAY_SCALE_X(80), btnH, TFT_WHITE);
     display.setTextColor(!wifiActive ? TFT_BLACK : TFT_WHITE, offBg);
-    display.drawString("OFF", 210, btnY + 11);
+    display.drawString("OFF", DISPLAY_SCALE_X(210), btnY + btnH / 2);
     
     // Button 3: AUTO (X: 250-330)
     uint16_t autoBg = TFT_ORANGE;
-    display.fillRect(250, btnY, 80, btnH, autoBg);
-    display.drawRect(250, btnY, 80, btnH, TFT_WHITE);
+    display.fillRect(DISPLAY_SCALE_X(250), btnY, DISPLAY_SCALE_X(80), btnH, autoBg);
+    display.drawRect(DISPLAY_SCALE_X(250), btnY, DISPLAY_SCALE_X(80), btnH, TFT_WHITE);
     display.setTextColor(TFT_WHITE, autoBg);
-    display.drawString("AUTO", 290, btnY + 11);
+    display.drawString("AUTO", DISPLAY_SCALE_X(290), btnY + btnH / 2);
 }
 
 void ConfigScreen::drawBrightnessSection(int y) {
     // Draw section background
     uint16_t bgColor = TFT_ORANGE;
-    display.fillRect(10, y, 460, 50, bgColor);
-    display.drawRect(10, y, 460, 50, TFT_WHITE);
+    display.fillRect(DISPLAY_SCALE_X(10), y, DISPLAY_WIDTH - DISPLAY_SCALE_X(20), DISPLAY_SCALE_Y(50), bgColor);
+    display.drawRect(DISPLAY_SCALE_X(10), y, DISPLAY_WIDTH - DISPLAY_SCALE_X(20), DISPLAY_SCALE_Y(50), TFT_WHITE);
     
     // Draw label
     display.loadFont(AA_FONT_SMALL);
     display.setTextColor(TFT_WHITE, bgColor);
     display.setTextDatum(TL_DATUM);
-    display.drawString("Brightness", 20, y + 8);
+    display.drawString("Brightness", DISPLAY_SCALE_X(20), y + DISPLAY_SCALE_Y(8));
 
     drawBrightnessValueAndSlider(y);
 }
 
 void ConfigScreen::drawBrightnessValueAndSlider(int y) {
     // Update only the dynamic brightness sub-area to reduce flicker
-    display.fillRect(300, y + 4, 150, 16, TFT_ORANGE);
+    display.fillRect(DISPLAY_SCALE_X(300), y + DISPLAY_SCALE_Y(4), DISPLAY_SCALE_X(150), DISPLAY_SCALE_Y(16), TFT_ORANGE);
 
     String brightnessText = String((backlightBrightness * 100) / 255) + "%";
     display.loadFont(AA_FONT_SMALL);
     display.setTextColor(TFT_WHITE, TFT_ORANGE);
     display.setTextDatum(TR_DATUM);
-    display.drawString(brightnessText, 440, y + 8);
+    display.drawString(brightnessText, DISPLAY_WIDTH - DISPLAY_SCALE_X(40), y + DISPLAY_SCALE_Y(8));
 
-    uint16_t sliderY = y + 28;
-    uint16_t sliderH = 6;
+    uint16_t sliderY = y + DISPLAY_SCALE_Y(28);
+    uint16_t sliderH = DISPLAY_SCALE_Y(6);
+    uint16_t sliderStart = DISPLAY_SCALE_X(60);
+    uint16_t sliderWidth = DISPLAY_SCALE_X(360);
 
     // Clear previous thumb/line artifacts then redraw slider only
-    display.fillRect(56, sliderY - 2, 368, sliderH + 6, TFT_ORANGE);
-    display.drawRect(60, sliderY, 360, sliderH, TFT_LIGHTGREY);
+    display.fillRect(sliderStart - DISPLAY_SCALE_X(4), sliderY - DISPLAY_SCALE_Y(2), sliderWidth + DISPLAY_SCALE_X(8), sliderH + DISPLAY_SCALE_Y(6), TFT_ORANGE);
+    display.drawRect(sliderStart, sliderY, sliderWidth, sliderH, TFT_LIGHTGREY);
 
-    uint16_t fillWidth = (360 * backlightBrightness) / 255;
-    display.fillRect(60, sliderY, fillWidth, sliderH, TFT_WHITE);
+    uint16_t fillWidth = (sliderWidth * backlightBrightness) / 255;
+    display.fillRect(sliderStart, sliderY, fillWidth, sliderH, TFT_WHITE);
 
-    uint16_t thumbX = 60 + fillWidth;
-    display.fillCircle(thumbX, sliderY + 3, 4, TFT_WHITE);
+    uint16_t thumbX = sliderStart + fillWidth;
+    display.fillCircle(thumbX, sliderY + sliderH / 2, DISPLAY_SCALE_X(4), TFT_WHITE);
 }
 
 void ConfigScreen::drawWiFiInfo(bool forceRedraw) {
@@ -409,8 +411,8 @@ void ConfigScreen::drawWiFiInfo(bool forceRedraw) {
             display.loadFont(AA_FONT_SMALL);
             display.setTextColor(infoColor, TFT_BLACK);
             display.setTextDatum(TL_DATUM);
-            display.setTextPadding(460);
-            display.drawString(wifiInfo, 10, 285);
+            display.setTextPadding(DISPLAY_WIDTH - DISPLAY_SCALE_X(20));
+            display.drawString(wifiInfo, DISPLAY_SCALE_X(10), DISPLAY_HEIGHT - DISPLAY_SCALE_Y(35));
             display.setTextPadding(0);
             
             lastWiFiInfo = wifiInfo;
@@ -425,9 +427,6 @@ void ConfigScreen::drawScreenIndicator(bool forceRedraw) {
         display.loadFont(AA_FONT_SMALL);
         display.setTextColor(TFT_WHITE, TFT_BLACK);
         display.setTextDatum(BR_DATUM);
-        display.drawString("CONFIG", 475, 315);
+        display.drawString("CONFIG", DISPLAY_WIDTH - DISPLAY_SCALE_X(5), DISPLAY_HEIGHT - DISPLAY_SCALE_Y(5));
     }
 }
-
-
-

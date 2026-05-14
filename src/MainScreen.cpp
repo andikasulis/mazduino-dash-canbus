@@ -17,6 +17,20 @@
 TFT_eSPI display = TFT_eSPI();
 TFT_eSprite spr = TFT_eSprite(&display);
 
+#if DISPLAY_WIDTH <= 320
+#define DASH_GEAR_FONT RobotoBold32
+#define DASH_RPM_FONT Roboto21
+#define DASH_VSS_FONT RobotoBold32
+#define DASH_VALUE_FONT Roboto21
+#define DASH_RPM_VALUE_X DISPLAY_SCALE_X(382)
+#else
+#define DASH_GEAR_FONT Roboto48
+#define DASH_RPM_FONT RobotoBold32
+#define DASH_VSS_FONT Roboto48
+#define DASH_VALUE_FONT AA_FONT_LARGE
+#define DASH_RPM_VALUE_X DISPLAY_SCALE_X(390)
+#endif
+
 void drawConfigurablePanels(bool setup) {
   // Draw each enabled panel
   for (int i = 0; i < currentDisplayConfig.activePanelCount; i++) {
@@ -32,14 +46,14 @@ void drawModularDataPanel(const DisplayPanel &panel, bool setup) {
   // RPM bar occupies roughly Y=40 to Y=150, so panels moved to avoid collision
   // Each panel is 80px tall, fitting 2 main panels per column + 1 bottom panel each
   int panelPositions[8][2] = {
-    {240, 160},   // Position 0: Left-Top (AFR) - Y=160 to Y=240
-    {80, 220},   // Position 1: Left-Middle (TPS) - Y=245 to Y=325
-    {160, 220},   // Position 2: Left-Bottom (IAT) - Y=280 to Y=360, will be clipped but user requested
-    {320, 160}, // Position 3: Right-Top (MAP) - Y=160 to Y=240
-    {400, 160}, // Position 4: Right-Middle (ADV) - Y=245 to Y=325
-    {400, 220}, // Position 5: Right-Bottom (FP) - Y=280 to Y=360, will be clipped but user requested
-    {240, 220}, // Position 6: Center-Left (Coolant) - moved to center to avoid overlap
-    {320, 220}  // Position 7: Center-Right (Voltage) - moved to center to avoid overlap
+    {DISPLAY_SCALE_X(240), DISPLAY_SCALE_Y(160)}, // Position 0: Left-Top (AFR)
+    {DISPLAY_SCALE_X(80), DISPLAY_SCALE_Y(220)},  // Position 1: Left-Middle (TPS)
+    {DISPLAY_SCALE_X(160), DISPLAY_SCALE_Y(220)}, // Position 2: Left-Bottom (IAT)
+    {DISPLAY_SCALE_X(320), DISPLAY_SCALE_Y(160)}, // Position 3: Right-Top (MAP)
+    {DISPLAY_SCALE_X(400), DISPLAY_SCALE_Y(160)}, // Position 4: Right-Middle (ADV)
+    {DISPLAY_SCALE_X(400), DISPLAY_SCALE_Y(220)}, // Position 5: Right-Bottom (FP)
+    {DISPLAY_SCALE_X(240), DISPLAY_SCALE_Y(220)}, // Position 6: Center-Left (Coolant)
+    {DISPLAY_SCALE_X(320), DISPLAY_SCALE_Y(220)}  // Position 7: Center-Right (Voltage)
   };
   
   if (panel.position >= 8) return;
@@ -67,9 +81,9 @@ void drawConfigurableIndicators() {
   // Position indicators in the middle area between left/right columns
   // IAT and FP panels are at Y=280-360, center panels at Y=285-365
   // Place indicators between the main columns at Y=330
-  int indicatorX = 5;  // Positioned between left and right columns
-  int indicatorY = 290;  // Positioned in the middle area
-  int indicatorWidth = 60; // Made slightly smaller to fit better
+  int indicatorX = DISPLAY_SCALE_X(5);
+  int indicatorY = DISPLAY_SCALE_Y(290);
+  int indicatorWidth = DISPLAY_SCALE_X(60);
   
   // Pack enabled indicators without gaps
   int currentPosition = 0;
@@ -101,60 +115,69 @@ void drawConfigurableData(bool setup) {
       displayGear = (vss > 0 && rpm > 800) ? ((rpm / 1000) + (vss / 40)) % 5 + 1 : 0;
     }
     if (setup || lastGear != displayGear) {
-      spr.createSprite(60, 60);
+      int gearW = DISPLAY_SCALE_X(70);
+      int gearH = DISPLAY_SCALE_Y(70);
+      spr.createSprite(gearW, gearH);
       spr.fillSprite(TFT_BLACK);
       spr.setTextDatum(MC_DATUM);
-      spr.loadFont(Roboto48);
+      spr.loadFont(DASH_GEAR_FONT);
       spr.setTextColor(TFT_CYAN, TFT_BLACK, true);
       if (displayGear == 0) {
-        spr.drawString("N", 30, 30);
+        spr.drawString("N", gearW / 2, gearH / 2);
       } else {
-        spr.drawNumber(displayGear, 30, 30);
+        spr.drawNumber(displayGear, gearW / 2, gearH / 2);
       }
-      spr.pushSprite(10, 10);
+      spr.pushSprite(DISPLAY_SCALE_X(8), DISPLAY_SCALE_Y(8));
       spr.deleteSprite();
       
       // Draw GEAR label below gear position
-      spr.createSprite(60, 20);
+      int gearLabelH = DISPLAY_SCALE_Y(20);
+      spr.createSprite(gearW, gearLabelH);
       spr.fillSprite(TFT_BLACK);
       spr.setTextDatum(MC_DATUM);
       spr.loadFont(AA_FONT_SMALL);
       spr.setTextColor(TFT_WHITE, TFT_BLACK, true);
-      spr.drawString("GEAR", 30, 10);
-      spr.pushSprite(10, 65);
+      spr.drawString("GEAR", gearW / 2, gearLabelH / 2);
+      spr.pushSprite(DISPLAY_SCALE_X(8), DISPLAY_SCALE_Y(66));
       spr.deleteSprite();
       
       lastGear = displayGear;
     }
     
     // Draw RPM value with proper positioning
-    spr.createSprite(80, 40);
+    int rpmW = DISPLAY_SCALE_X(80);
+    int rpmH = DISPLAY_SCALE_Y(40);
+    spr.createSprite(rpmW, rpmH);
     spr.fillSprite(TFT_BLACK);
     spr.setTextDatum(MC_DATUM);
-    spr.loadFont(RobotoBold32);
+    spr.loadFont(DASH_RPM_FONT);
     spr.setTextColor(TFT_WHITE, TFT_BLACK, true);
-    spr.drawNumber(rpm, 40, 20); // Centered in sprite
-    spr.pushSprite(390, 65);
+    spr.drawNumber(rpm, rpmW / 2, rpmH / 2);
+    spr.pushSprite(DASH_RPM_VALUE_X, DISPLAY_SCALE_Y(65));
     spr.deleteSprite();
     
     // Draw VSS value with proper positioning
-    spr.createSprite(100, 50);
+    int vssW = DISPLAY_SCALE_X(100);
+    int vssH = DISPLAY_SCALE_Y(50);
+    spr.createSprite(vssW, vssH);
     spr.fillSprite(TFT_BLACK);
     spr.setTextDatum(MC_DATUM);
-    spr.loadFont(Roboto48);
+    spr.loadFont(DASH_VSS_FONT);
     spr.setTextColor(TFT_WHITE, TFT_BLACK, true);
-    spr.drawNumber(vss, 50, 25); // Centered in sprite
-    spr.pushSprite(190, 115);
+    spr.drawNumber(vss, vssW / 2, vssH / 2);
+    spr.pushSprite(DISPLAY_SCALE_X(190), DISPLAY_SCALE_Y(115));
     spr.deleteSprite();
     
     // Draw "kph" unit label aligned with VSS
-    spr.createSprite(50, 25);
+    int unitW = DISPLAY_SCALE_X(50);
+    int unitH = DISPLAY_SCALE_Y(25);
+    spr.createSprite(unitW, unitH);
     spr.fillSprite(TFT_BLACK);
     spr.setTextDatum(MC_DATUM);
     spr.loadFont(AA_FONT_SMALL);
     spr.setTextColor(TFT_WHITE, TFT_BLACK, true);
-    spr.drawString("kph", 25, 12); // Centered in sprite
-    spr.pushSprite(280, 120);
+    spr.drawString("kph", unitW / 2, unitH / 2);
+    spr.pushSprite(DISPLAY_SCALE_X(280), DISPLAY_SCALE_Y(120));
     spr.deleteSprite();
     
     lastRpm = rpm;
@@ -178,8 +201,8 @@ void drawConfigurableData(bool setup) {
 }
 
 void drawDataBox(int x, int y, const char *label, const float value, uint16_t labelColor, const float valueToCompare, const int decimal, bool setup) {
-  const int BOX_WIDTH = 70;
-  const int BOX_HEIGHT = 70;
+  const int BOX_WIDTH = DISPLAY_SCALE_X(70);
+  const int BOX_HEIGHT = DISPLAY_SCALE_Y(70);
   const int LABEL_HEIGHT = BOX_HEIGHT / 2;
 
   if (setup) {
@@ -191,9 +214,9 @@ void drawDataBox(int x, int y, const char *label, const float value, uint16_t la
     // spr.fillSprite(TFT_BLACK);  // Clear sprite background
     spr.setTextColor(labelColor, TFT_BLACK, true);
     spr.setTextDatum(TC_DATUM);
-    spr.drawString(label, 40, 5);
+    spr.drawString(label, BOX_WIDTH / 2, DISPLAY_SCALE_Y(5));
     if (label == "AFR") {
-      spr.pushSprite(x - 10, y);
+      spr.pushSprite(x - DISPLAY_SCALE_X(10), y);
     } else {
       spr.pushSprite(x, y);
     }
@@ -201,18 +224,17 @@ void drawDataBox(int x, int y, const char *label, const float value, uint16_t la
   }
   
   if (setup || valueToCompare != value) {
-    spr.loadFont(AA_FONT_LARGE);
+    spr.loadFont(DASH_VALUE_FONT);
     spr.createSprite(BOX_WIDTH, LABEL_HEIGHT);
     spr.fillSprite(TFT_ORANGE);  // Clear sprite background
     spr.setTextDatum(TC_DATUM);
     spr.setTextColor(labelColor, TFT_ORANGE, true);
     if (decimal > 0) {
-      spr.drawFloat(value, decimal, 40, 5);
+      spr.drawFloat(value, decimal, BOX_WIDTH / 2, DISPLAY_SCALE_Y(5));
     } else {
-      spr.drawNumber(value, 40, 5);
+      spr.drawNumber(value, BOX_WIDTH / 2, DISPLAY_SCALE_Y(5));
     }
-    spr.pushSprite(x, y + LABEL_HEIGHT - 15);
+    spr.pushSprite(x, y + LABEL_HEIGHT - DISPLAY_SCALE_Y(15));
     spr.deleteSprite();
   }
 }
-

@@ -20,12 +20,12 @@ void KeypadScreen::begin(TFT_eSPI* display) {
 
 void KeypadScreen::initButtons() {
   // Grid 3x2 + Back button
-  uint16_t btnW = 140;
-  uint16_t btnH = 80;
-  uint16_t marginX = 15;
-  uint16_t marginY = 10;
-  uint16_t startX = 20;
-  uint16_t startY = 20;  // Moved up from 50 (no title "ECU"}
+  uint16_t btnW = DISPLAY_SCALE_X(140);
+  uint16_t btnH = DISPLAY_SCALE_Y(80);
+  uint16_t marginX = DISPLAY_SCALE_X(15);
+  uint16_t marginY = DISPLAY_SCALE_Y(10);
+  uint16_t startX = DISPLAY_SCALE_X(20);
+  uint16_t startY = DISPLAY_SCALE_Y(20);
   
   // Row 1
   buttons[FEATURE_START_STOP_ENGINE] = {startX, startY, btnW, btnH, "Start Stop", FEATURE_START_STOP_ENGINE, false};
@@ -40,7 +40,7 @@ void KeypadScreen::initButtons() {
   
   // Back button
   startY += btnH + marginY + 10;
-  buttons[FEATURE_BACK] = {startX, startY, 200, 50, "Back", FEATURE_BACK, false};
+  buttons[FEATURE_BACK] = {startX, startY, (uint16_t)DISPLAY_SCALE_X(200), (uint16_t)DISPLAY_SCALE_Y(50), "Back", FEATURE_BACK, false};
 }
 
 void KeypadScreen::draw(bool setup) {

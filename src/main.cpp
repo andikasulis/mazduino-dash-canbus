@@ -112,11 +112,16 @@ void handleSerialCommands()
         Serial.printf("Uptime: %d seconds\n", (millis() - startupTime) / 1000);
         
         // Touch info
+#if ENABLE_TOUCH_INPUT
         touchHandler.printTouchInfo();
+#else
+        Serial.println("Touch input: disabled");
+#endif
         Serial.printf("Current Screen: %d (0=Main, 1=Config, 2=Bench)\\n", currentScreen);
         
         Serial.println("==================");
         break;
+#if ENABLE_TOUCH_INPUT
       case 't':
       case 'T':
         // Touch calibration
@@ -140,6 +145,7 @@ void handleSerialCommands()
         Serial.println("Touch test completed!");
         break;
 #endif
+#endif
       case 'h':
       case 'H':
         // Show help for all commands
@@ -157,8 +163,10 @@ void handleSerialCommands()
         Serial.println("d = Toggle debug mode");
         Serial.println("i = Show system info");
 #endif
+#if ENABLE_TOUCH_INPUT
         Serial.println("TOUCH COMMANDS:");
         Serial.println("t = Calibrate touchscreen");
+#endif
         Serial.println("CAN COMMANDS:");
         Serial.println("p = Switch CAN protocol (Haltech/RusEFI)");
         Serial.println("s = Show CAN status");
@@ -309,7 +317,8 @@ void setup()
   // Initialize display
   setupDisplay();
   
-  // Initialize touch controller
+  // Initialize touch controller only when touch input is enabled.
+#if ENABLE_TOUCH_INPUT
   Serial.println("Initializing touch controller...");
   if (touchHandler.begin()) {
     Serial.println("Touch controller initialized successfully");
@@ -326,6 +335,11 @@ void setup()
   } else {
     Serial.println("WARNING: Touch controller initialization failed");
   }
+#else
+  Serial.println("Touch input disabled, booting directly to main screen");
+  currentScreen = SCREEN_MAIN;
+  prevScreen = SCREEN_MAIN;
+#endif
   
 #ifdef DISABLE_SPLASH
   // Fade in backlight gradually when splash screen is disabled
@@ -460,8 +474,10 @@ void loop()
   // Handle all serial commands (simulator and debug) in one place
   handleSerialCommands();
   
+#if ENABLE_TOUCH_INPUT
   // Handle touch input
   handleTouchNavigation();
+#endif
 
 #if ENABLE_SIMULATOR
   // Update simulator data if enabled - this overrides real data

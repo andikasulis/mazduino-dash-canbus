@@ -8,25 +8,25 @@ extern TFT_eSPI display;
 
 // ================= CONFIG =================
 #define NUM_BLOCKS        60
-#define BLOCK_WIDTH       6
-#define BLOCK_SPACING     2
+#define BLOCK_WIDTH       DISPLAY_SCALE_X(6)
+#define BLOCK_SPACING     DISPLAY_SCALE_X(2)
 
-#define BLOCK_HEIGHT_MIN  60
-#define BLOCK_HEIGHT_MAX  80
+#define BLOCK_HEIGHT_MIN  DISPLAY_SCALE_Y(60)
+#define BLOCK_HEIGHT_MAX  DISPLAY_SCALE_Y(80)
 
 #define START_X           0
 
-#define Y_BOTTOM          160
-#define Y_TOP             25
+#define Y_BOTTOM          DISPLAY_SCALE_Y(160)
+#define Y_TOP             DISPLAY_SCALE_Y(25)
 
 #define AGGRESSIVE_RPM_END 4000
 // ==========================================
 
 #define BORDER_COLOR     TFT_LIGHTGREY
 #define TICK_COLOR       TFT_LIGHTGREY
-#define TICK_HEIGHT      6
-#define BORDER_THICKNESS 5
-#define BORDER_SPACING   3  // Gap between border and blocks
+#define TICK_HEIGHT      DISPLAY_SCALE_Y(6)
+#define BORDER_THICKNESS DISPLAY_SCALE_X(5)
+#define BORDER_SPACING   DISPLAY_SCALE_X(3)
 #define LABEL_Y (Y_TOP - 22)
 
 // ===== GLOBAL STATE VARIABLES =====
@@ -47,11 +47,11 @@ void drawCenteredTextSmall(int x, int y, int w, int h,
 }
 
 void drawSmallButton(int x, int y, const char* label, bool value) {
-  const int BTN_WIDTH = 50;
-  const int BTN_HEIGHT = 25;
+  const int BTN_WIDTH = DISPLAY_SCALE_X(50);
+  const int BTN_HEIGHT = DISPLAY_SCALE_Y(25);
   uint16_t activeColor = (label == "REV" || label == "LCH") ? TFT_RED : TFT_GREEN;
   uint16_t fillColor = value ? activeColor : TFT_WHITE;
-  display.drawRoundRect(x, y, BTN_WIDTH, BTN_HEIGHT, 5, fillColor);
+  display.drawRoundRect(x, y, BTN_WIDTH, BTN_HEIGHT, DISPLAY_SCALE_X(5), fillColor);
   drawCenteredTextSmall(x + BTN_WIDTH / 2, y + BTN_HEIGHT / 2,
                         BTN_WIDTH, BTN_HEIGHT, label, 1, fillColor);
 }
@@ -140,7 +140,11 @@ void drawRPMLabels(int maxRPM) {
       TFT_BLACK
     );
 
+#if DISPLAY_WIDTH <= 320
+    display.loadFont(Roboto16);
+#else
     display.loadFont(Roboto21);
+#endif
     display.setTextColor(TFT_WHITE, TFT_BLACK);
     display.setTextDatum(MC_DATUM);
 

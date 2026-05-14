@@ -1,6 +1,8 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
+#include <stdint.h>
+
 // Firmware version
 extern const char *version;
 
@@ -14,6 +16,41 @@ extern const char *password;
 #define UART_BAUD 115200
 #define RXD 26 
 #define TXD 25 
+
+// Display configuration
+// DISPLAY_WIDTH/HEIGHT are the logical size after display.setRotation().
+// Override these from platformio.ini for other TFT sizes, for example:
+// -D DISPLAY_WIDTH=320 -D DISPLAY_HEIGHT=240 -D DISPLAY_ROTATION=3
+#ifndef DISPLAY_WIDTH
+#define DISPLAY_WIDTH 480
+#endif
+#ifndef DISPLAY_HEIGHT
+#define DISPLAY_HEIGHT 320
+#endif
+#ifndef DISPLAY_ROTATION
+#define DISPLAY_ROTATION 3
+#endif
+
+// Base design size used by the current dashboard layout.
+#define DISPLAY_DESIGN_WIDTH 480
+#define DISPLAY_DESIGN_HEIGHT 320
+#define DISPLAY_SCALE_X(value) ((int32_t)(value) * DISPLAY_WIDTH / DISPLAY_DESIGN_WIDTH)
+#define DISPLAY_SCALE_Y(value) ((int32_t)(value) * DISPLAY_HEIGHT / DISPLAY_DESIGN_HEIGHT)
+#define DISPLAY_CENTER_X (DISPLAY_WIDTH / 2)
+#define DISPLAY_CENTER_Y (DISPLAY_HEIGHT / 2)
+#define DISPLAY_MARGIN 10
+#define DISPLAY_TOUCH_MIN_X DISPLAY_MARGIN
+#define DISPLAY_TOUCH_MAX_X (DISPLAY_WIDTH - DISPLAY_MARGIN)
+#define DISPLAY_TOUCH_MIN_Y DISPLAY_MARGIN
+#define DISPLAY_TOUCH_MAX_Y (DISPLAY_HEIGHT - DISPLAY_MARGIN)
+
+// Built-in images are currently generated at 480x320.
+#ifndef SPLASH_IMAGE_WIDTH
+#define SPLASH_IMAGE_WIDTH 480
+#endif
+#ifndef SPLASH_IMAGE_HEIGHT
+#define SPLASH_IMAGE_HEIGHT 320
+#endif
 
 // Backlight control
 #define BACKLIGHT_PIN 32
@@ -67,7 +104,7 @@ extern const char *password;
 #define GPS_TIMEOUT_MS 15000     // GPS data timeout (15 seconds)
 
 // RPM Configuration
-#define DEFAULT_MAX_RPM 9000
+#define DEFAULT_MAX_RPM 8000
 
 // Touch screen pins (dedicated SPI bus for XPT2046 resistive touch)
 #define XPT2046_CS 33
@@ -123,7 +160,7 @@ extern const char *password;
 #define EEPROM_SIZE 1024  // Increased from 512 to 1024 for display config
 
 // Simulator configuration
-#define ENABLE_SIMULATOR 0  // Set to 0 to disable simulator completely
+#define ENABLE_SIMULATOR 1  // Set to 0 to disable simulator completely
 
 // AC Controller configuration (ESP-NOW)
 #define AC_CONTROLLER_ENABLE_BY_DEFAULT true
@@ -136,6 +173,9 @@ extern const char *password;
 
 // Debug configuration
 #define ENABLE_DEBUG_MODE 1  // Set to 0 to disable debug mode completely
+
+// Touchscreen configuration
+#define ENABLE_TOUCH_INPUT 0
 
 // Feature toggles for flash optimization
 #define ENABLE_OTA_UPDATER 0

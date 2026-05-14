@@ -35,9 +35,9 @@ static bool displayInitialized = false;
 void loadBackgroundImage() {
   if (!backgroundLoaded) {
 #if ENABLE_BACKGROUND_IMAGE
-    // Draw background image (480x320) from PROGMEM with RGB565 swap
+    // Draw background image from PROGMEM with RGB565 swap
     display.setSwapBytes(true);  // Enable byte swapping for RGB565
-    display.pushImage(0, 0, 480, 320, epd_bitmap_bg);
+    display.pushImage(0, 0, SPLASH_IMAGE_WIDTH, SPLASH_IMAGE_HEIGHT, epd_bitmap_bg);
     display.setSwapBytes(false); // Disable byte swapping after loading
     Serial.println("[Display] Background image loaded with RGB565 swap");
 #else
@@ -50,7 +50,7 @@ void loadBackgroundImage() {
 
 void setupDisplay() {
   display.init();
-  display.setRotation(3);
+  display.setRotation(DISPLAY_ROTATION);
   // Initialize display configuration
   initializeDisplayConfig();
 }
